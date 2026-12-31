@@ -1,23 +1,70 @@
-# Tic-Tac-Toe Game in R
+# Tic-Tac-Toe in R
 
-This is a **Tic-Tac-Toe** game built in R where you play against the computer. The game uses standard 3x3 Tic-Tac-Toe rules, where players alternate turns placing their symbols (user: "x", computer: "o") on the grid. The goal is to align three of your symbols either horizontally, vertically, or diagonally before your opponent.
+A console game of Tic-Tac-Toe in which you play against the computer. You are `x` and move first; the computer is `o`. It is written in base R, so there is nothing to install beyond R itself.
 
-## Key Features:
-- Interactive gameplay where the user plays as "x" and the computer plays as "o."
-- The computer uses a strategic algorithm to maximize its chances of winning or blocking the player.
-- The game checks for winning conditions, draws, and available moves after each turn.
-- Input validation ensures players can only choose valid moves.
+## Run it
 
-## How to Play:
-1. At the start of the game, the user is assigned the symbol "x" and the computer is "o."
-2. The user is prompted to enter their move as coordinates in the format `row,column` (e.g., `1,2`).
-3. After the user moves, the computer evaluates the board and makes its move.
-4. The game continues until one player wins or the board is full (draw).
+```bash
+git clone https://github.com/DTriveni/Tic-Tac-Toe.git
+cd Tic-Tac-Toe
+Rscript "TIC TAC TOE.R"
+```
 
-## Usage:
-1. **Download** or copy the code into an R script or R console.
-2. Call the function `play_Tic_Tac_Toe()` to start the game.
-3. Follow the prompts to input your moves.
-4. The game will announce the result (win, loss, or draw) when it concludes.
+In RStudio, open `TIC TAC TOE.R` and click **Source**. Call `play_Tic_Tac_Toe()` to play again.
 
-This simple R implementation allows for a fun, turn-based interactive game with a clear AI strategy for the computer player!
+## How to play
+
+Type your move as `row,column`, with both numbers from 1 to 3. The game rejects positions that are malformed or already taken and asks again.
+
+```text
+You are x and I am o. You go first.
+  1 2 3
+1 . . .
+2 . . .
+3 . . .
+
+Enter row,column (for example 1,2): 1,1
+  1 2 3
+1 x . .
+2 . o .
+3 . . .
+```
+
+The game ends when either side completes a row, column or diagonal, or when the board is full.
+
+## How the computer chooses a move
+
+It applies these rules in order and plays the first one that fits:
+
+1. **Win:** complete its own line of three.
+2. **Block:** fill the cell that would complete your line.
+3. **Take position:** the centre, then a corner, then an edge. If you hold two opposite corners, it plays an edge instead, because a corner would let you create two threats at once.
+
+This is a rule-based strategy, not a full search, so the computer can be beaten. The test suite plays all 489 possible games against it: the computer wins 354, 127 are draws and you win 8.
+
+## Code guide
+
+Everything is in `TIC TAC TOE.R`. The board is a 3 × 3 character matrix in which `NA` marks an empty cell.
+
+| Function | Purpose |
+| --- | --- |
+| `play_Tic_Tac_Toe()` | Runs one full game |
+| `user_move()`, `parse_move()`, `read_input()` | Read and check your move |
+| `computer_move()` | Applies the win, block and position rules |
+| `find_completing_cell()` | Finds the cell that completes a line for either player |
+| `choose_positional_cell()` | Picks a cell when nobody is about to win |
+| `has_won()`, `is_full()` | Detect the end of the game |
+| `show_board()` | Prints the board |
+
+## Tests
+
+```bash
+Rscript -e 'install.packages("testthat")'   # once
+Rscript tests/test_tic_tac_toe.R
+```
+
+The tests cover win detection, input checking, the win and block rules, and every possible game from start to finish.
+
+## Author
+
+Triveni Dhamdhere · [Portfolio](https://dtriveni.github.io) · [GitHub](https://github.com/DTriveni)
